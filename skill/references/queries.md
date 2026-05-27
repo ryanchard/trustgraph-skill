@@ -77,6 +77,10 @@ curl -s -X POST "$TRUSTGRAPH_BASE_URL/v1/rank" \
 
 `candidates_capped: true` in the response means more entities matched than the candidate cap (`limit_candidates`, default 200), and the tail was clipped before per-entity decay ran. If you see that, bump `limit_candidates` or narrow the capability.
 
+`rank_by` must be a **dimension** — one of `accuracy`, `latency`, `cost`, `reliability`, `safety`, `token_efficiency`, `context_efficiency`. It is *not* `composite_score` (that's the scalar headline, not a rankable axis); passing a non-dimension matches no `dimension_state` row and returns `results: []` with `candidates_considered: 0`.
+
+If `results` is empty but `candidates_considered > 0`, candidates existed but every one fell below `min_confidence` (default `0.3`) or `min_score`. The usual cause is decay: a dimension reading loses confidence on a 3-day half-life, so roughly a week without a fresh rating drops an entity under the floor. (`min_events` counts *raw* events and never decays, so it is not the cause.) Lower `min_confidence` to surface decayed entities, or get the entity re-rated.
+
 ## `GET /v1/capabilities` — discover what's been rated
 
 Lists capability tags with `n_events`, `n_entities`, and `last_seen`. Useful before deciding to call `/v1/rank`:
@@ -84,6 +88,8 @@ Lists capability tags with `n_events`, `n_entities`, and `last_seen`. Useful bef
 ```bash
 curl -s "$TRUSTGRAPH_BASE_URL/v1/capabilities?sort=events&limit=20"
 ```
+
+Response shape: `{context, sort, tags: [{tag, n_events, n_entities, last_seen}, …]}`. The tags are under the top-level **`tags`** key (not `capabilities`) — reading a `capabilities` key returns nothing.
 
 ## When to reach for each
 

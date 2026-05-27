@@ -111,7 +111,7 @@ If a previously trusted source starts misbehaving — or the user asks whether s
 curl -s "$TRUSTGRAPH_BASE_URL/v1/score/history?type=data_source&external_id=https://example.com&window=30d&bucket=1d"
 ```
 
-Returns time-bucketed event statistics (`count`, `mean_score`, `stddev_score` per bucket). A clear downward trend with rising count is worth surfacing to the user before continuing to rely on the source. `window` and `bucket` accept `s`/`m`/`h`/`d` suffixes; `bucket` must be ≤ `window`.
+Returns a **flat JSON array** of buckets — no envelope, no `buckets` key — each element `{bucket_start, count, mean_score, stddev_score}` (`stddev_score` is `null` when `count` is 1); an empty array means no events in the window. A clear downward trend with rising count is worth surfacing to the user before continuing to rely on the source. `window` and `bucket` accept `s`/`m`/`h`/`d` suffixes; `bucket` must be ≤ `window`.
 
 ## Workflow 2 — After consuming a source or invoking a capability
 
